@@ -151,8 +151,27 @@ function App() {
       );
     }
 
-    // Sort by score descending
-    filteredResults.sort((a, b) => b.score - a.score);
+    // Sort by score descending, then group identical climb lists together
+    filteredResults.sort((a, b) =>
+      b.score - a.score || a.scoredClimbs.localeCompare(b.scoredClimbs)
+    );
+
+    // Assign rank labels: 1, 2, 2T, 2T, 4, ...
+    const keyOf = r => `${r.score}|${r.scoredClimbs}`;
+    const counts = {};
+    filteredResults.forEach(r => {
+      counts[keyOf(r)] = (counts[keyOf(r)] || 0) + 1;
+    });
+
+    let lastKey = null;
+    let lastRank = 0;
+    filteredResults.forEach((r, i) => {
+      const key = keyOf(r);
+      const rank = key === lastKey ? lastRank : i + 1; // tied climbers share the first one's rank
+      r.rankLabel = counts[key] > 1 ? `${rank}T` : `${rank}`;
+      lastKey = key;
+      lastRank = rank;
+    });
 
     setResults(filteredResults);
   }, [climbers, filterGender, filterCategory]);
@@ -347,7 +366,7 @@ function App() {
                   <Table.Body>
                     {results.map((result, index) => (
                       <Table.Row key={result.climberName} _odd={{ bg: "blue.50" }}>
-                        <Table.Cell fontWeight="bold">{index + 1}</Table.Cell>
+                        <Table.Cell fontWeight="bold">{result.rankLabel}</Table.Cell>
                         <Table.Cell maxWidth="85px"> {result.climberName}</Table.Cell>
                         <Table.Cell textAlign="center" fontWeight="bold">{result.score}</Table.Cell>
                         <Table.Cell textAlign="center">{result.gender} {result.category}</Table.Cell>
