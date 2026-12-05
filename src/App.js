@@ -157,7 +157,7 @@ function App() {
     );
 
     // Assign rank labels: 1, 2, 2T, 2T, 4, ...
-    const keyOf = r => `${r.score}|${r.scoredClimbs}`;
+    const keyOf = r => `${r.score}`;
     const counts = {};
     filteredResults.forEach(r => {
       counts[keyOf(r)] = (counts[keyOf(r)] || 0) + 1;
